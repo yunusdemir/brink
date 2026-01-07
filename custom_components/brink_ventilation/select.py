@@ -6,7 +6,7 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from . import BrinkHomeDeviceEntity
+from .entity import BrinkHomeDeviceEntity
 
 from .const import (
     DATA_CLIENT,

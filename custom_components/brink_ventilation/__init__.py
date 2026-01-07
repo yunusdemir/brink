@@ -12,7 +12,6 @@ from homeassistant.exceptions import ConfigEntryNotReady, ConfigEntryAuthFailed
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import (
-    CoordinatorEntity,
     DataUpdateCoordinator,
     UpdateFailed
 )
@@ -25,6 +24,7 @@ from .const import (
     DOMAIN, DEFAULT_NAME, DEFAULT_MODEL
 )
 from .core.brink_home_cloud import BrinkHomeCloud
+from .entity import BrinkHomeDeviceEntity  # noqa: F401 - re-exported for backwards compatibility
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -122,31 +122,3 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
         hass.data[DOMAIN].pop(entry.entry_id)
 
     return unload_ok
-
-
-class BrinkHomeDeviceEntity(CoordinatorEntity):
-    """Defines a base Brink home device entity."""
-
-    def __init__(self, client, coordinator, device_index, entity_name):
-        """Initialize the Brink home entity."""
-        super().__init__(coordinator)
-        self.client = client
-        self.device_index = device_index
-        self.entity_name = entity_name
-        self.system_id = self.coordinator.data[self.device_index]["system_id"]
-        self.gateway_id = self.coordinator.data[self.device_index]["gateway_id"]
-
-    @property
-    def data(self):
-        """Shortcut to access data for the entity."""
-        return self.coordinator.data[self.device_index][self.entity_name]
-
-    @property
-    def device_info(self):
-        """Return device info for the Eldes entity."""
-        return {
-            "identifiers": {(DOMAIN, self.system_id, self.gateway_id)},
-            "name": self.data["name"],
-            "manufacturer": DEFAULT_NAME,
-            "model": DEFAULT_MODEL
-        }
